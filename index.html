@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Idioms 150 Flashcards</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    select {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-shuffle {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .btn-shuffle:active { transform: scale(0.97); }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .badge-review {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcard 3D Flip */
+    .scene {
+      width: 100%;
+      height: 290px;
+      perspective: 1000px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #f8fafc;
+      border: 2px solid #c7d2fe;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .card-num {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .idiom-text {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .meaning-text {
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1.45;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 16px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn {
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-unknown { background: var(--danger); }
+    .btn-unknown:hover { background: var(--danger-hover); }
+    .btn-known { background: var(--success); }
+    .btn-known:hover { background: var(--success-hover); }
+
+    /* Summary Screen */
+    .summary {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary h2 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .score-box {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .score-item {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+
+    .score-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .summary-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Idioms 150 Flashcards</h1>
+  </header>
+
+  <div class="controls">
+    <select id="categorySelect" onchange="changeCategory()">
+      <option value="all">ทุกหมวดหมู่ (150 สำนวน)</option>
+      <option value="1">1. Everyday Conversation (1-15)</option>
+      <option value="2">2. Feelings and Emotions (16-30)</option>
+      <option value="3">3. Success, Effort & Education (31-45)</option>
+      <option value="4">4. Problems & Difficult Situations (46-60)</option>
+      <option value="5">5. Communication & Opinions (61-75)</option>
+      <option value="6">6. Time and Frequency (76-90)</option>
+      <option value="7">7. Money and Business (91-105)</option>
+      <option value="8">8. Relationships & Social (106-120)</option>
+      <option value="9">9. Decisions & Opportunities (121-135)</option>
+      <option value="10">10. Reading Comprehension (136-150)</option>
+    </select>
+    <button class="btn-shuffle" onclick="shuffleDeck()">🔀 สลับการ์ด</button>
+  </div>
+
+  <div id="studyArea">
+    <div class="status-bar">
+      <span id="counterText">การ์ดที่ 1 / 150</span>
+      <span id="modeBadge"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="scene" onclick="flipCard()">
+      <div class="card" id="flashcard">
+        <div class="card-face card-front">
+          <span class="card-tag" id="cardCatFront">หมวดหมู่</span>
+          <span class="card-num" id="cardNumFront">#1</span>
+          <div class="idiom-text" id="idiomText">Loading...</div>
+          <div class="hint">👆 แตะที่การ์ดเพื่อดูคำแปล</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-tag" id="cardCatBack">คำแปล</span>
+          <span class="card-num" id="cardNumBack">#1</span>
+          <div class="meaning-text" id="meaningText">...</div>
+          <div class="hint">👆 แตะเพื่อพลิกกลับ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-unknown" onclick="answer(false)">❌ ไม่รู้</button>
+      <button class="btn btn-known" onclick="answer(true)">✅ รู้</button>
+    </div>
+  </div>
+
+  <div class="summary" id="summaryArea">
+    <h2 id="summaryTitle">จบชุดคำศัพท์แล้ว! 🎉</h2>
+    <p id="summaryDesc" style="color: var(--muted);">สรุปผลการท่องจำของคุณ</p>
+    <div class="score-box">
+      <div class="score-item">
+        <div class="score-num" style="color: var(--success);" id="knownCount">0</div>
+        <div style="font-size: 0.9rem; color: var(--muted);">จำได้ (รู้)</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" style="color: var(--danger);" id="unknownCount">0</div>
+        <div style="font-size: 0.9rem; color: var(--muted);">ยังจำไม่ได้ (ไม่รู้)</div>
+      </div>
+    </div>
+    <div class="summary-btns">
+      <button class="btn btn-primary" id="reviewBtn" onclick="startReview()">🔁 ทวนเฉพาะอันที่จำไม่ได้</button>
+      <button class="btn btn-outline" onclick="changeCategory()">🔄 เริ่มใหม่ทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const allIdioms = [
+    // 1. Everyday Conversation
+    { id: 1, cat: "1", catName: "Everyday Conversation", en: "A piece of cake", th: "ง่ายมาก" },
+    { id: 2, cat: "1", catName: "Everyday Conversation", en: "Break the ice", th: "ทำลายความเงียบ สร้างความคุ้นเคย" },
+    { id: 3, cat: "1", catName: "Everyday Conversation", en: "It's up to you.", th: "แล้วแต่คุณ" },
+    { id: 4, cat: "1", catName: "Everyday Conversation", en: "Suit yourself.", th: "ตามใจคุณ" },
+    { id: 5, cat: "1", catName: "Everyday Conversation", en: "Be my guest.", th: "เชิญตามสบาย" },
+    { id: 6, cat: "1", catName: "Everyday Conversation", en: "Give me a break.", th: "พอเถอะ / ขอพักบ้าง" },
+    { id: 7, cat: "1", catName: "Everyday Conversation", en: "Take your time.", th: "ไม่ต้องรีบร้อน" },
+    { id: 8, cat: "1", catName: "Everyday Conversation", en: "Make yourself at home.", th: "ทำตัวตามสบายเหมือนอยู่บ้าน" },
+    { id: 9, cat: "1", catName: "Everyday Conversation", en: "Long time no see.", th: "ไม่ได้เจอกันนานเลย" },
+    { id: 10, cat: "1", catName: "Everyday Conversation", en: "So far, so good.", th: "จนถึงตอนนี้ทุกอย่างเป็นไปด้วยดี" },
+    { id: 11, cat: "1", catName: "Everyday Conversation", en: "Hang in there.", th: "อดทนไว้ อย่าเพิ่งยอมแพ้" },
+    { id: 12, cat: "1", catName: "Everyday Conversation", en: "Take it easy.", th: "ใจเย็น ๆ / พักผ่อนบ้าง" },
+    { id: 13, cat: "1", catName: "Everyday Conversation", en: "Keep in touch.", th: "ติดต่อกันไว้นะ" },
+    { id: 14, cat: "1", catName: "Everyday Conversation", en: "Count me in.", th: "ฉันขอร่วมด้วย" },
+    { id: 15, cat: "1", catName: "Everyday Conversation", en: "Count me out.", th: "ฉันขอไม่เข้าร่วม" },
+
+    // 2. Feelings and Emotions
+    { id: 16, cat: "2", catName: "Feelings & Emotions", en: "Be on cloud nine", th: "มีความสุขมาก" },
+    { id: 17, cat: "2", catName: "Feelings & Emotions", en: "Be over the moon", th: "ดีใจอย่างที่สุด" },
+    { id: 18, cat: "2", catName: "Feelings & Emotions", en: "Be down in the dumps", th: "รู้สึกเศร้า หดหู่" },
+    { id: 19, cat: "2", catName: "Feelings & Emotions", en: "Feel blue", th: "รู้สึกเศร้า" },
+    { id: 20, cat: "2", catName: "Feelings & Emotions", en: "Have butterflies in one's stomach", th: "รู้สึกประหม่า ตื่นเต้น" },
+    { id: 21, cat: "2", catName: "Feelings & Emotions", en: "Get cold feet", th: "เกิดความกลัวจนไม่กล้าทำ" },
+    { id: 22, cat: "2", catName: "Feelings & Emotions", en: "Be on edge", th: "รู้สึกกังวล กระวนกระวาย" },
+    { id: 23, cat: "2", catName: "Feelings & Emotions", en: "Lose one's temper", th: "ควบคุมอารมณ์โกรธไม่ได้" },
+    { id: 24, cat: "2", catName: "Feelings & Emotions", en: "Blow one's top", th: "โกรธจัด" },
+    { id: 25, cat: "2", catName: "Feelings & Emotions", en: "Drive someone up the wall", th: "ทำให้ใครบางคนรำคาญมาก" },
+    { id: 26, cat: "2", catName: "Feelings & Emotions", en: "Be fed up with", th: "เบื่อหน่ายจนทนไม่ไหว" },
+    { id: 27, cat: "2", catName: "Feelings & Emotions", en: "Get on someone's nerves", th: "ทำให้ใครบางคนหงุดหงิด" },
+    { id: 28, cat: "2", catName: "Feelings & Emotions", en: "Be sick and tired of", th: "เบื่อหน่ายอย่างมาก" },
+    { id: 29, cat: "2", catName: "Feelings & Emotions", en: "Have a change of heart", th: "เปลี่ยนใจหรือเปลี่ยนความรู้สึก" },
+    { id: 30, cat: "2", catName: "Feelings & Emotions", en: "Cry over spilt milk", th: "เสียใจกับสิ่งที่แก้ไขไม่ได้แล้ว" },
+
+    // 3. Success, Effort and Education
+    { id: 31, cat: "3", catName: "Success & Education", en: "Hit the books", th: "ตั้งใจอ่านหนังสือ" },
+    { id: 32, cat: "3", catName: "Success & Education", en: "Burn the midnight oil", th: "อ่านหนังสือหรือทำงานจนดึก" },
+    { id: 33, cat: "3", catName: "Success & Education", en: "Learn the ropes", th: "เรียนรู้วิธีการทำงาน" },
+    { id: 34, cat: "3", catName: "Success & Education", en: "Pass with flying colours", th: "สอบผ่านด้วยผลคะแนนดีเยี่ยม" },
+    { id: 35, cat: "3", catName: "Success & Education", en: "Go the extra mile", th: "พยายามมากกว่าที่คาดหวัง" },
+    { id: 36, cat: "3", catName: "Success & Education", en: "Give it one's best shot", th: "พยายามอย่างเต็มความสามารถ" },
+    { id: 37, cat: "3", catName: "Success & Education", en: "Go back to square one", th: "กลับไปเริ่มต้นใหม่" },
+    { id: 38, cat: "3", catName: "Success & Education", en: "Back to the drawing board", th: "กลับไปวางแผนใหม่" },
+    { id: 39, cat: "3", catName: "Success & Education", en: "Get the hang of something", th: "เริ่มเข้าใจวิธีทำบางสิ่ง" },
+    { id: 40, cat: "3", catName: "Success & Education", en: "Make the grade", th: "ทำได้ตามมาตรฐานที่กำหนด" },
+    { id: 41, cat: "3", catName: "Success & Education", en: "Rise to the occasion", th: "ทำได้ดีเมื่อเผชิญสถานการณ์ท้าทาย" },
+    { id: 42, cat: "3", catName: "Success & Education", en: "Pull one's weight", th: "รับผิดชอบงานในส่วนของตน" },
+    { id: 43, cat: "3", catName: "Success & Education", en: "Learn something by heart", th: "ท่องจำจนขึ้นใจ" },
+    { id: 44, cat: "3", catName: "Success & Education", en: "Think outside the box", th: "คิดนอกกรอบ" },
+    { id: 45, cat: "3", catName: "Success & Education", en: "Leave no stone unturned", th: "พยายามทุกวิถีทาง" },
+
+    // 4. Problems and Difficult Situations
+    { id: 46, cat: "4", catName: "Problems & Situations", en: "Be in hot water", th: "ตกอยู่ในสถานการณ์เดือดร้อน" },
+    { id: 47, cat: "4", catName: "Problems & Situations", en: "Be in a tight spot", th: "อยู่ในสถานการณ์ลำบาก" },
+    { id: 48, cat: "4", catName: "Problems & Situations", en: "Be in the same boat", th: "ตกอยู่ในสถานการณ์เดียวกัน" },
+    { id: 49, cat: "4", catName: "Problems & Situations", en: "Bite off more than one can chew", th: "รับภาระเกินความสามารถ" },
+    { id: 50, cat: "4", catName: "Problems & Situations", en: "Face the music", th: "ยอมรับผลจากการกระทำของตน" },
+    { id: 51, cat: "4", catName: "Problems & Situations", en: "Bite the bullet", th: "ยอมเผชิญสิ่งที่ยากหรือไม่พึงประสงค์" },
+    { id: 52, cat: "4", catName: "Problems & Situations", en: "Add fuel to the fire", th: "ทำให้สถานการณ์แย่ลง" },
+    { id: 53, cat: "4", catName: "Problems & Situations", en: "Open a can of worms", th: "ก่อให้เกิดปัญหาซับซ้อนตามมา" },
+    { id: 54, cat: "4", catName: "Problems & Situations", en: "Be at one's wit's end", th: "หมดหนทาง ไม่รู้จะทำอย่างไร" },
+    { id: 55, cat: "4", catName: "Problems & Situations", en: "Be caught between a rock and a hard place", th: "อยู่ระหว่างสองทางเลือกที่ลำบาก" },
+    { id: 56, cat: "4", catName: "Problems & Situations", en: "A blessing in disguise", th: "สิ่งที่ดูเหมือนร้ายแต่กลับส่งผลดี" },
+    { id: 57, cat: "4", catName: "Problems & Situations", en: "The last straw", th: "ฟางเส้นสุดท้ายที่ทำให้หมดความอดทน" },
+    { id: 58, cat: "4", catName: "Problems & Situations", en: "Weather the storm", th: "ผ่านพ้นช่วงเวลาที่ยากลำบาก" },
+    { id: 59, cat: "4", catName: "Problems & Situations", en: "Make a mountain out of a molehill", th: "ทำเรื่องเล็กให้เป็นเรื่องใหญ่" },
+    { id: 60, cat: "4", catName: "Problems & Situations", en: "Cross that bridge when one comes to it", th: "ค่อยแก้ปัญหาเมื่อถึงเวลาที่ต้องเผชิญ" },
+
+    // 5. Communication and Opinions
+    { id: 61, cat: "5", catName: "Communication", en: "Beat around the bush", th: "พูดอ้อมค้อม ไม่เข้าประเด็น" },
+    { id: 62, cat: "5", catName: "Communication", en: "Get straight to the point", th: "พูดตรงประเด็น" },
+    { id: 63, cat: "5", catName: "Communication", en: "Speak one's mind", th: "พูดสิ่งที่คิดอย่างตรงไปตรงมา" },
+    { id: 64, cat: "5", catName: "Communication", en: "Hit the nail on the head", th: "พูดหรือวิเคราะห์ได้ตรงประเด็น" },
+    { id: 65, cat: "5", catName: "Communication", en: "Read between the lines", th: "เข้าใจความหมายที่แฝงอยู่" },
+    { id: 66, cat: "5", catName: "Communication", en: "Take something with a grain of salt", th: "ไม่เชื่อทั้งหมดในทันที" },
+    { id: 67, cat: "5", catName: "Communication", en: "See eye to eye", th: "มีความคิดเห็นตรงกัน" },
+    { id: 68, cat: "5", catName: "Communication", en: "Be on the same page", th: "มีความเข้าใจตรงกัน" },
+    { id: 69, cat: "5", catName: "Communication", en: "Get one's point across", th: "สื่อสารความคิดให้ผู้อื่นเข้าใจ" },
+    { id: 70, cat: "5", catName: "Communication", en: "Put in a good word for someone", th: "พูดสนับสนุนหรือแนะนำใครบางคน" },
+    { id: 71, cat: "5", catName: "Communication", en: "Spill the beans", th: "เปิดเผยความลับ" },
+    { id: 72, cat: "5", catName: "Communication", en: "Let the cat out of the bag", th: "เผลอเปิดเผยความลับ" },
+    { id: 73, cat: "5", catName: "Communication", en: "Keep someone in the loop", th: "แจ้งข้อมูลให้ทราบอย่างต่อเนื่อง" },
+    { id: 74, cat: "5", catName: "Communication", en: "Hear something through the grapevine", th: "ได้ยินข่าวจากการบอกต่อ" },
+    { id: 75, cat: "5", catName: "Communication", en: "Put words into someone's mouth", th: "กล่าวอ้างว่าผู้อื่นพูดสิ่งที่ไม่ได้พูด" },
+
+    // 6. Time and Frequency
+    { id: 76, cat: "6", catName: "Time & Frequency", en: "Once in a blue moon", th: "นาน ๆ ครั้ง" },
+    { id: 77, cat: "6", catName: "Time & Frequency", en: "From time to time", th: "เป็นครั้งคราว" },
+    { id: 78, cat: "6", catName: "Time & Frequency", en: "Around the clock", th: "ตลอด 24 ชั่วโมง" },
+    { id: 79, cat: "6", catName: "Time & Frequency", en: "In the nick of time", th: "ทันเวลาอย่างหวุดหวิด" },
+    { id: 80, cat: "6", catName: "Time & Frequency", en: "At the eleventh hour", th: "ในนาทีสุดท้าย" },
+    { id: 81, cat: "6", catName: "Time & Frequency", en: "In no time", th: "ในเวลาอันรวดเร็ว" },
+    { id: 82, cat: "6", catName: "Time & Frequency", en: "Time flies.", th: "เวลาผ่านไปอย่างรวดเร็ว" },
+    { id: 83, cat: "6", catName: "Time & Frequency", en: "Call it a day", th: "หยุดทำงานสำหรับวันนี้" },
+    { id: 84, cat: "6", catName: "Time & Frequency", en: "Kill time", th: "ทำบางอย่างเพื่อฆ่าเวลา" },
+    { id: 85, cat: "6", catName: "Time & Frequency", en: "Better late than never.", th: "มาช้าดีกว่าไม่มา" },
+    { id: 86, cat: "6", catName: "Time & Frequency", en: "Sooner or later", th: "ไม่ช้าก็เร็ว" },
+    { id: 87, cat: "6", catName: "Time & Frequency", en: "In the long run", th: "ในระยะยาว" },
+    { id: 88, cat: "6", catName: "Time & Frequency", en: "For the time being", th: "ในขณะนี้ / เป็นการชั่วคราว" },
+    { id: 89, cat: "6", catName: "Time & Frequency", en: "At the drop of a hat", th: "ทันทีโดยไม่ลังเล" },
+    { id: 90, cat: "6", catName: "Time & Frequency", en: "Against the clock", th: "แข่งกับเวลา" },
+
+    // 7. Money and Business
+    { id: 91, cat: "7", catName: "Money & Business", en: "Cost an arm and a leg", th: "มีราคาแพงมาก" },
+    { id: 92, cat: "7", catName: "Money & Business", en: "Break the bank", th: "ใช้เงินมากจนเกินกำลัง" },
+    { id: 93, cat: "7", catName: "Money & Business", en: "Make ends meet", th: "หาเงินให้พอกับค่าใช้จ่าย" },
+    { id: 94, cat: "7", catName: "Money & Business", en: "Be on a shoestring budget", th: "มีงบประมาณจำกัดมาก" },
+    { id: 95, cat: "7", catName: "Money & Business", en: "Tighten one's belt", th: "ประหยัดค่าใช้จ่าย" },
+    { id: 96, cat: "7", catName: "Money & Business", en: "Save for a rainy day", th: "เก็บเงินไว้ใช้ยามจำเป็น" },
+    { id: 97, cat: "7", catName: "Money & Business", en: "Foot the bill", th: "รับผิดชอบจ่ายค่าใช้จ่าย" },
+    { id: 98, cat: "7", catName: "Money & Business", en: "Go Dutch", th: "ต่างคนต่างจ่ายในส่วนของตน" },
+    { id: 99, cat: "7", catName: "Money & Business", en: "Be worth every penny", th: "คุ้มค่ากับเงินที่จ่ายไป" },
+    { id: 100, cat: "7", catName: "Money & Business", en: "Get one's money's worth", th: "รับสิ่งที่คุ้มค่ากับเงินที่เสียไป" },
+    { id: 101, cat: "7", catName: "Money & Business", en: "Bring home the bacon", th: "หาเงินมาเลี้ยงครอบครัว" },
+    { id: 102, cat: "7", catName: "Money & Business", en: "Be in the red", th: "ขาดทุนหรือเป็นหนี้" },
+    { id: 103, cat: "7", catName: "Money & Business", en: "Be in the black", th: "มีผลกำไร" },
+    { id: 104, cat: "7", catName: "Money & Business", en: "Pay through the nose", th: "จ่ายเงินแพงเกินควร" },
+    { id: 105, cat: "7", catName: "Money & Business", en: "Money down the drain", th: "เงินที่เสียไปโดยเปล่าประโยชน์" },
+
+    // 8. Relationships and Social Situations
+    { id: 106, cat: "8", catName: "Relationships & Social", en: "Get along like a house on fire", th: "เข้ากันได้ดีมาก" },
+    { id: 107, cat: "8", catName: "Relationships & Social", en: "Hit it off", th: "ถูกคอกันตั้งแต่แรกพบ" },
+    { id: 108, cat: "8", catName: "Relationships & Social", en: "Be through thick and thin", th: "อยู่เคียงข้างกันทั้งยามดีและร้าย" },
+    { id: 109, cat: "8", catName: "Relationships & Social", en: "Give someone the cold shoulder", th: "แสดงท่าทีเย็นชา ไม่สนใจ" },
+    { id: 110, cat: "8", catName: "Relationships & Social", en: "Turn a blind eye", th: "แกล้งทำเป็นไม่เห็น" },
+    { id: 111, cat: "8", catName: "Relationships & Social", en: "Turn a deaf ear", th: "แกล้งทำเป็นไม่ได้ยินหรือไม่รับฟัง" },
+    { id: 112, cat: "8", catName: "Relationships & Social", en: "Give someone a hand", th: "ช่วยเหลือใครบางคน" },
+    { id: 113, cat: "8", catName: "Relationships & Social", en: "Be a shoulder to cry on", th: "เป็นที่พึ่งทางใจ" },
+    { id: 114, cat: "8", catName: "Relationships & Social", en: "Bury the hatchet", th: "ยุติความขัดแย้งและคืนดีกัน" },
+    { id: 115, cat: "8", catName: "Relationships & Social", en: "Clear the air", th: "พูดคุยเพื่อขจัดความเข้าใจผิด" },
+    { id: 116, cat: "8", catName: "Relationships & Social", en: "Rub someone the wrong way", th: "ทำให้ใครบางคนไม่พอใจ" },
+    { id: 117, cat: "8", catName: "Relationships & Social", en: "Get off on the wrong foot", th: "เริ่มต้นความสัมพันธ์หรือกิจกรรมได้ไม่ดี" },
+    { id: 118, cat: "8", catName: "Relationships & Social", en: "Meet someone halfway", th: "ประนีประนอมกัน" },
+    { id: 119, cat: "8", catName: "Relationships & Social", en: "Give someone the benefit of the doubt", th: "ให้โอกาสเชื่อว่าผู้อื่นไม่ได้ทำผิด" },
+    { id: 120, cat: "8", catName: "Relationships & Social", en: "Put oneself in someone else's shoes", th: "เอาใจเขามาใส่ใจเรา" },
+
+    // 9. Decisions and Opportunities
+    { id: 121, cat: "9", catName: "Decisions & Opportunities", en: "Be on the fence", th: "ยังลังเล ตัดสินใจไม่ได้" },
+    { id: 122, cat: "9", catName: "Decisions & Opportunities", en: "Make up one's mind", th: "ตัดสินใจ" },
+    { id: 123, cat: "9", catName: "Decisions & Opportunities", en: "Sleep on it", th: "ขอเวลาคิดก่อนตัดสินใจ" },
+    { id: 124, cat: "9", catName: "Decisions & Opportunities", en: "Jump to conclusions", th: "ด่วนสรุปโดยไม่มีข้อมูลเพียงพอ" },
+    { id: 125, cat: "9", catName: "Decisions & Opportunities", en: "Miss the boat", th: "พลาดโอกาส" },
+    { id: 126, cat: "9", catName: "Decisions & Opportunities", en: "Take the plunge", th: "ตัดสินใจลงมือทำสิ่งสำคัญหรือเสี่ยง" },
+    { id: 127, cat: "9", catName: "Decisions & Opportunities", en: "Play it by ear", th: "ปรับเปลี่ยนตามสถานการณ์" },
+    { id: 128, cat: "9", catName: "Decisions & Opportunities", en: "Keep one's options open", th: "เปิดโอกาสให้ตนเองมีหลายทางเลือก" },
+    { id: 129, cat: "9", catName: "Decisions & Opportunities", en: "Put all one's eggs in one basket", th: "ฝากความหวังทั้งหมดไว้กับสิ่งเดียว" },
+    { id: 130, cat: "9", catName: "Decisions & Opportunities", en: "Kill two birds with one stone", th: "ทำสิ่งเดียวแต่ได้ประโยชน์สองอย่าง" },
+    { id: 131, cat: "9", catName: "Decisions & Opportunities", en: "Take a rain check", th: "ขอเลื่อนไปเป็นโอกาสหน้า" },
+    { id: 132, cat: "9", catName: "Decisions & Opportunities", en: "Be a long shot", th: "มีโอกาสสำเร็จน้อยมาก" },
+    { id: 133, cat: "9", catName: "Decisions & Opportunities", en: "Be a double-edged sword", th: "มีทั้งข้อดีและข้อเสีย" },
+    { id: 134, cat: "9", catName: "Decisions & Opportunities", en: "The ball is in your court.", th: "ถึงคราวที่คุณต้องตัดสินใจหรือลงมือทำ" },
+    { id: 135, cat: "9", catName: "Decisions & Opportunities", en: "Strike while the iron is hot.", th: "รีบคว้าโอกาสในเวลาที่เหมาะสม" },
+
+    // 10. Common Idioms in Reading Comprehension
+    { id: 136, cat: "10", catName: "Reading Comprehension", en: "The tip of the iceberg", th: "ส่วนเล็ก ๆ ของปัญหาที่ใหญ่กว่ามาก" },
+    { id: 137, cat: "10", catName: "Reading Comprehension", en: "A drop in the ocean", th: "ปริมาณที่น้อยมากเมื่อเทียบกับสิ่งที่ต้องการ" },
+    { id: 138, cat: "10", catName: "Reading Comprehension", en: "A far cry from", th: "แตกต่างจากอย่างมาก" },
+    { id: 139, cat: "10", catName: "Reading Comprehension", en: "A rule of thumb", th: "หลักเกณฑ์คร่าว ๆ จากประสบการณ์" },
+    { id: 140, cat: "10", catName: "Reading Comprehension", en: "A grey area", th: "เรื่องที่ไม่ชัดเจนหรือยากต่อการตัดสิน" },
+    { id: 141, cat: "10", catName: "Reading Comprehension", en: "A wake-up call", th: "เหตุการณ์ที่เตือนให้ตระหนักถึงปัญหา" },
+    { id: 142, cat: "10", catName: "Reading Comprehension", en: "A game changer", th: "สิ่งที่เปลี่ยนแปลงสถานการณ์อย่างมาก" },
+    { id: 143, cat: "10", catName: "Reading Comprehension", en: "A turning point", th: "จุดเปลี่ยนสำคัญ" },
+    { id: 144, cat: "10", catName: "Reading Comprehension", en: "The bigger picture", th: "ภาพรวมของสถานการณ์" },
+    { id: 145, cat: "10", catName: "Reading Comprehension", en: "Under the radar", th: "โดยไม่เป็นที่สังเกต" },
+    { id: 146, cat: "10", catName: "Reading Comprehension", en: "Out of the blue", th: "เกิดขึ้นอย่างไม่คาดคิด" },
+    { id: 147, cat: "10", catName: "Reading Comprehension", en: "Out of the woods", th: "พ้นจากอันตรายหรือปัญหาแล้ว" },
+    { id: 148, cat: "10", catName: "Reading Comprehension", en: "Stand the test of time", th: "คงคุณค่าหรือประสิทธิภาพแม้เวลาผ่านไป" },
+    { id: 149, cat: "10", catName: "Reading Comprehension", en: "Take something for granted", th: "มองข้ามคุณค่า หรือคิดว่าเป็นสิ่งที่มีอยู่แน่นอน" },
+    { id: 150, cat: "10", catName: "Reading Comprehension", en: "Go hand in hand", th: "มีความสัมพันธ์หรือเกิดขึ้นควบคู่กัน" }
+  ];
+
+  let deck = [];
+  let currentIndex = 0;
+  let knownList = [];
+  let unknownList = [];
+  let isReviewMode = false;
+
+  const flashcard = document.getElementById("flashcard");
+  const idiomText = document.getElementById("idiomText");
+  const meaningText = document.getElementById("meaningText");
+  const cardCatFront = document.getElementById("cardCatFront");
+  const cardCatBack = document.getElementById("cardCatBack");
+  const cardNumFront = document.getElementById("cardNumFront");
+  const cardNumBack = document.getElementById("cardNumBack");
+  const counterText = document.getElementById("counterText");
+  const progressFill = document.getElementById("progressFill");
+  const modeBadge = document.getElementById("modeBadge");
+  const studyArea = document.getElementById("studyArea");
+  const summaryArea = document.getElementById("summaryArea");
+
+  function initDeck(cards, review = false) {
+    deck = [...cards];
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    isReviewMode = review;
+
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    modeBadge.innerHTML = isReviewMode ? '<span class="badge-review">โหมดทวนคำที่จำไม่ได้</span>' : '';
+
+    renderCard();
+  }
+
+  function changeCategory() {
+    const selected = document.getElementById("categorySelect").value;
+    const filtered = selected === "all"
+      ? allIdioms
+      : allIdioms.filter(item => item.cat === selected);
+    initDeck(filtered, false);
+  }
+
+  function shuffleDeck() {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    renderCard();
+  }
+
+  function renderCard() {
+    flashcard.classList.remove("is-flipped");
+    const item = deck[currentIndex];
+
+    setTimeout(() => {
+      idiomText.textContent = item.en;
+      meaningText.textContent = item.th;
+      cardCatFront.textContent = item.catName;
+      cardCatBack.textContent = "ความหมายภาษาไทย";
+      cardNumFront.textContent = `#${item.id}`;
+      cardNumBack.textContent = `#${item.id}`;
+    }, 120);
+
+    counterText.textContent = `การ์ดที่ ${currentIndex + 1} / ${deck.length}`;
+    const percent = (currentIndex / deck.length) * 100;
+    progressFill.style.width = `${percent}%`;
+  }
+
+  function flipCard() {
+    flashcard.classList.toggle("is-flipped");
+  }
+
+  function answer(isKnown) {
+    const currentCard = deck[currentIndex];
+    if (isKnown) {
+      knownList.push(currentCard);
+    } else {
+      unknownList.push(currentCard);
+    }
+
+    currentIndex++;
+    if (currentIndex < deck.length) {
+      renderCard();
+    } else {
+      showSummary();
+    }
+  }
+
+  function showSummary() {
+    progressFill.style.width = "100%";
+    studyArea.style.display = "none";
+    summaryArea.style.display = "block";
+
+    document.getElementById("knownCount").textContent = knownList.length;
+    document.getElementById("unknownCount").textContent = unknownList.length;
+
+    const reviewBtn = document.getElementById("reviewBtn");
+    if (unknownList.length > 0) {
+      reviewBtn.style.display = "flex";
+      reviewBtn.textContent = `🔁 ทวนเฉพาะอันที่จำไม่ได้ (${unknownList.length} คำ)`;
+      document.getElementById("summaryTitle").textContent = "จบรอบนี้แล้ว!";
+      document.getElementById("summaryDesc").textContent = "มาทวนสำนวนที่ยังจำไม่ได้กันต่อได้เลย";
+    } else {
+      reviewBtn.style.display = "none";
+      document.getElementById("summaryTitle").textContent = "ยอดเยี่ยม! จำได้ครบทุกคำ 🎉";
+      document.getElementById("summaryDesc").textContent = "คุณจำสำนวนในชุดนี้ได้ครบ 100% แล้ว";
+    }
+  }
+
+  function startReview() {
+    if (unknownList.length > 0) {
+      initDeck(unknownList, true);
+    }
+  }
+
+  // เริ่มต้นโหลดทั้งหมด
+  changeCategory();
+</script>
+</body>
+</html>
